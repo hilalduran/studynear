@@ -26,7 +26,7 @@ export async function askLLM(system, user) {
   let text = "";
   if (process.env.GEMINI_API_KEY) {
     // Google Gemini (free tier available): set GEMINI_API_KEY in Vercel
-    const model = process.env.AI_MODEL || "gemini-2.5-flash";
+    const model = process.env.AI_MODEL || "gemini-3.5-flash-lite";
     const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
       method: "POST",
       headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
