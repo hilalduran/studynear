@@ -212,7 +212,7 @@ function bindRequests(root) {
 async function callAI(path, body) {
   const token = await auth.currentUser.getIdToken();
   const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify(body) });
-  if (!r.ok) throw new Error("AI " + r.status);
+  if (!r.ok) { let d = ""; try { d = (await r.json()).detail || ""; } catch {} throw new Error(r.status + " " + d); }
   return r.json();
 }
 $("aiSuggest").onclick = async () => {
@@ -223,7 +223,7 @@ $("aiSuggest").onclick = async () => {
     const out = await callAI("/api/suggest", { me: { dept: profile.dept, courses: profile.courses }, candidates: cands.map((c) => ({ id: c.uid, dept: c.dept, course: c.course, place: c.place })) });
     aiReasons = {}; (out.suggestions || []).forEach((s) => (aiReasons[s.id] = s.reason));
     renderSessions(); toast("Öneriler listenin en üstünde");
-  } catch { toast("AI şu an kullanılamıyor, normal liste gösteriliyor"); }
+  } catch (e) { toast("AI hatası: " + e.message); }
   $("aiSuggest").disabled = false;
 };
 $("planBtn").onclick = async () => {
@@ -232,6 +232,6 @@ $("planBtn").onclick = async () => {
   try {
     const o = await callAI("/api/plan", { course, minutes: +$("planMin").value });
     $("planOut").textContent = "PLAN\n" + (o.plan || []).map((p, i) => `${i + 1}. ${p}`).join("\n") + "\n\nALIŞTIRMA SORULARI\n" + (o.questions || []).map((q, i) => `${i + 1}. ${q}`).join("\n");
-  } catch { $("planOut").textContent = ""; toast("AI şu an kullanılamıyor"); }
+  } catch (e) { $("planOut").textContent = ""; toast("AI hatası: " + e.message); }
   $("planBtn").disabled = false;
 };
