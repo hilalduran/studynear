@@ -1,12 +1,13 @@
+import { firebaseConfig } from "../firebase-config.js";
 // Shared helpers: Firebase ID-token check, simple rate limit, LLM call.
 const hits = new Map();
-if (!process.env.FIREBASE_API_KEY) console.error("FIREBASE_API_KEY missing"); // best-effort in-memory limit (resets on cold start)
+// best-effort in-memory limit (resets on cold start)
 
 export async function authUser(req) {
   const h = req.headers.authorization || "";
   const idToken = h.startsWith("Bearer ") ? h.slice(7) : "";
   if (!idToken) return null;
-  const r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + process.env.FIREBASE_API_KEY, {
+  const r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + (firebaseConfig.apiKey || process.env.FIREBASE_API_KEY), {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken })
   });
   if (!r.ok) throw new Error("auth " + r.status + " " + (await r.text()).slice(0, 160));
