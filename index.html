@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f7f2">
+<meta name="description" content="StudyNear ile kampüsünde birlikte çalışabileceğin öğrencileri bul.">
+<title>StudyNear — Kampüste birlikte çalış</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+<!-- GİRİŞ -->
+<div id="authView" class="single">
+  <div class="brand" style="margin-bottom:22px"><span class="brandmark">✳</span><span>StudyNear</span></div>
+  <div class="panel">
+    <h2>Okul e-postanla giriş yap</h2>
+    <p class="sub">Yalnızca üniversite e-postaları (ör. ad@okul.edu.tr) kabul edilir. İletişim bilgin, bir isteği kabul edene kadar kimseye gösterilmez.</p>
+    <div class="field"><label for="email">Okul e-postası</label><input id="email" type="email" autocomplete="email" placeholder="ad@okul.edu.tr"></div>
+    <div class="field"><label for="password">Şifre</label><input id="password" type="password" autocomplete="current-password" placeholder="en az 6 karakter"></div>
+    <div class="row"><button class="btn" id="login">Giriş yap</button><button class="btn alt" id="signup">Kayıt ol</button></div>
+    <p class="small" style="margin-top:14px">Kayıt olarak gizlilik bildirimini (KVKK) kabul edersin: yalnızca adın, bölümün, derslerin, iletişim bilgin ve yazdığın yer adları saklanır. Konum (GPS) toplanmaz.</p>
+  </div>
+</div>
+
+<!-- DOĞRULAMA -->
+<div id="verifyView" class="single" hidden>
+  <div class="panel">
+    <h2>E-postanı doğrula</h2>
+    <p class="sub">Okul e-postana bir bağlantı gönderdik (spam klasörüne de bak). Bağlantıya tıkladıktan sonra aşağıdaki düğmeye bas.</p>
+    <div class="row"><button class="btn" id="checkVerified">Doğruladım</button><button class="btn alt" id="resend">Tekrar gönder</button><button class="btn alt" id="logoutV">Çıkış</button></div>
+  </div>
+</div>
+
+<!-- UYGULAMA -->
+<div id="appShell" hidden>
+  <header class="topbar">
+    <div class="brand"><span class="brandmark">✳</span><span>StudyNear</span></div>
+    <nav class="nav" aria-label="Ana menü"><button data-view="discover" class="active">Keşfet</button><button data-view="requests">İsteklerim</button><button data-view="profile">Profil</button></nav>
+    <div class="top-right"><button class="icon-btn" aria-label="Bildirimler" id="bell">♧<i class="dot" id="bellDot" hidden></i></button>
+      <div class="profile-mini"><div class="avatar" id="myAvatar">?</div><span class="user-name" id="myName"></span></div>
+      <button class="btn alt sm" id="logout">Çıkış</button></div>
+  </header>
+
+  <!-- KEŞFET -->
+  <main class="layout" id="view-discover">
+    <section>
+      <div class="hello"><div><div class="eyebrow" id="today"></div><h1 id="hello">Merhaba 👋</h1><p>Şu an çalışan öğrencileri keşfet.</p></div></div>
+      <div class="hero"><div class="hero-copy"><h2>Birlikte çalışmak daha kolay.</h2><p>Çalışma oturumu başlat, yakındaki öğrenciler seni bulsun. Süre dolunca oturum kendiliğinden kapanır.</p></div>
+        <div class="row" style="z-index:1"><button class="hero-cta" id="openModal">＋ &nbsp; Çalışma oturumu başlat</button><button class="hero-cta" id="endMine" hidden style="background:#fff">Oturumumu bitir</button></div></div>
+      <div class="section-head"><h2>Yakınında çalışanlar</h2><small id="resultCount"></small></div>
+      <div class="filters">
+        <input class="filter search" id="search" placeholder="Ders, kişi veya yer ara…" aria-label="Ara">
+        <select class="filter" id="courseFilter" aria-label="Ders filtresi"><option value="">Tüm dersler</option></select>
+        <select class="filter" id="placeFilter" aria-label="Yer filtresi"><option value="">Tüm yerler</option></select>
+        <button class="btn alt sm" id="aiSuggest" style="height:39px">✨ AI önerisi</button>
+      </div>
+      <div class="sessions" id="sessions"></div>
+    </section>
+    <aside class="side">
+      <div class="side-card"><div class="side-head"><h3>Kampüsün</h3></div>
+        <div class="campus"><div class="campus-icon">🏛️</div><div><strong id="campusName">Üniversite</strong><small>okul e-postandan</small></div></div>
+        <div class="stat-row"><div class="stat"><b id="activeCount">0</b><span>şu an aktif</span></div><div class="stat"><b id="deptCount">0</b><span>senin bölümünde</span></div></div></div>
+      <div class="tip"><div class="tip-title">✦ &nbsp;Akıllı çalışma planı</div>
+        <input id="planCourse" placeholder="Ders / konu" style="width:100%;height:36px;border:1px solid #eadfbe;border-radius:8px;padding:0 10px;margin-bottom:8px">
+        <select id="planMin" style="width:100%;height:36px;border:1px solid #eadfbe;border-radius:8px;padding:0 8px"><option value="60">60 dk</option><option value="90" selected>90 dk</option><option value="120">120 dk</option></select>
+        <button class="plan-btn" id="planBtn">Plan ve soru oluştur</button>
+        <div class="planout" id="planOut"></div>
+        <div class="tip-foot">Yapay zekâ tarafından üretilir; kişisel bilgi gönderilmez.</div></div>
+    </aside>
+  </main>
+
+  <!-- İSTEKLER -->
+  <div class="single" id="view-requests" hidden style="max-width:720px">
+    <div class="panel"><h2>Gelen istekler</h2><div id="incoming"></div></div>
+    <div class="panel"><h2>Gönderdiklerim</h2><div id="outgoing"></div></div>
+  </div>
+
+  <!-- PROFİL -->
+  <div class="single" id="view-profile" hidden>
+    <div class="panel">
+      <h2>Profilin</h2><p class="sub">Adın, bölümün ve dersin diğer öğrencilere görünür. İletişim bilgin yalnızca isteği kabul ettiğin kişiye görünür.</p>
+      <div class="field"><label for="pName">Ad (diğerlerine görünür)</label><input id="pName" maxlength="40"></div>
+      <div class="field"><label for="pDept">Bölüm</label><input id="pDept" maxlength="60" placeholder="Endüstri Mühendisliği"></div>
+      <div class="field"><label for="pCourses">Çalıştığın dersler (virgülle ayır)</label><input id="pCourses" placeholder="Veri Yapıları, Calculus II"></div>
+      <div class="field"><label for="pContact">İletişim (Instagram / WhatsApp)</label><input id="pContact" maxlength="80"></div>
+      <button class="btn" id="saveProfile">Kaydet</button>
+    </div>
+  </div>
+
+  <nav class="mobile-nav"><button data-view="discover" class="active"><span>⌂</span>Keşfet</button><button data-view="requests"><span>♡</span>İsteklerim</button><button data-view="profile"><span>◉</span>Profil</button></nav>
+</div>
+</div>
+
+<div class="modal-backdrop" id="modal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-top"><div><h2 id="modalTitle">Çalışma oturumu başlat</h2><p>Yakınındaki öğrenciler oturumunu görebilecek. Konumun toplanmaz, yalnızca yazdığın yer adı gösterilir.</p></div><button class="close" id="closeModal" aria-label="Kapat">×</button></div>
+  <form id="sessionForm">
+    <div class="field"><label for="myCourse">Ders</label><input id="myCourse" list="courseList" required maxlength="60" placeholder="Dersini yaz veya seç"><datalist id="courseList"></datalist></div>
+    <div class="field"><label for="myPlace">Çalışma yeri (herkese açık bir yer)</label><input id="myPlace" list="placeList" required maxlength="60" placeholder="Kütüphane, kafe…"><datalist id="placeList"></datalist></div>
+    <div class="field"><label for="myMinutes">Tahmini süre</label><select id="myMinutes"><option value="60">1 saat</option><option value="120" selected>2 saat</option><option value="180">3 saat</option><option value="240">4 saat</option></select></div>
+    <button class="submit" type="submit">Oturumu başlat</button>
+  </form></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

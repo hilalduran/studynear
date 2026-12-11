@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40;
+      match /private/contact {
+        allow write: if signedIn() && request.auth.uid == uid;
+        // contact is readable by the owner, or by the other side of an ACCEPTED request
+        allow read: if signedIn() && (request.auth.uid == uid
+          || get(/databases/$(database)/documents/requests/$(request.auth.uid + '_' + uid)).data.status == 'accepted'
+          || get(/databases/$(database)/documents/requests/$(uid + '_' + request.auth.uid)).data.status == 'accepted');
+      }
+    }
+    match /checkins/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.uid == uid;
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+    match /requests/{rid} {
+      allow read: if signedIn() && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.fromUid == request.auth.uid
+        && rid == request.auth.uid + '_' + request.resource.data.toUid
+        && request.resource.data.status == 'pending';
+      allow update: if signedIn() && resource.data.toUid == request.auth.uid
+        && request.resource.data.status in ['accepted', 'declined']
+        && request.resource.data.fromUid == resource.data.fromUid;
+    }
+    match /ratings/{id} {
+      allow create: if signedIn() && request.resource.data.from == request.auth.uid
+        && request.resource.data.value in [1, 2, 3, 4, 5];
+      allow read: if signedIn() && resource.data.to == request.auth.uid;
+    }
+    match /reports/{id} {
+      allow create: if signedIn() && request.resource.data.reporter == request.auth.uid;
+    }
+  }
+}
