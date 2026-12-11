@@ -2,8 +2,9 @@ import { authUser, limited, askLLM, clip } from "./_lib.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).end();
-  const uid = await authUser(req);
-  if (!uid) return res.status(401).json({ error: "unauthorized" });
+  let uid;
+  try { uid = await authUser(req); } catch (e) { console.error(e); return res.status(401).json({ error: "auth failed", detail: String(e.message).slice(0, 200) }); }
+  if (!uid) return res.status(401).json({ error: "unauthorized", detail: "e-posta dogrulanmamis olabilir veya giris yok" });
   if (limited(uid)) return res.status(429).json({ error: "rate limit" });
   try {
     const { me = {}, candidates = [] } = req.body || {};
@@ -14,5 +15,5 @@ export default async function handler(req, res) {
     const valid = new Set(cands.map((c) => c.id));
     const suggestions = (out.suggestions || []).filter((s) => valid.has(s.id)).slice(0, 3).map((s) => ({ id: s.id, reason: clip(s.reason, 140) }));
     res.status(200).json({ suggestions });
-  } catch (e) { res.status(502).json({ error: "ai failed" }); }
+  } catch (e) { console.error(e); res.status(502).json({ error: "ai failed", detail: String(e.message).slice(0, 220) }); }
 }
